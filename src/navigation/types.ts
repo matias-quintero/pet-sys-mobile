@@ -6,7 +6,6 @@ export type PetsStackParamList = {
   ConsultationDetail: { consultationId: number; petId: number };
 };
 
-export type TabParamList = {
-  Home: undefined;
+export type DrawerParamList = {
   Pets: NavigatorScreenParams<PetsStackParamList>;
 };
