@@ -9,7 +9,7 @@ const Stack = createNativeStackNavigator<PetsStackParamList>();
 
 export default function PetsStack() {
   return (
-    <Stack.Navigator screenOptions={{ headerTintColor: '#27374D', headerBackTitle: 'Volver' }}>
+    <Stack.Navigator screenOptions={{ headerTintColor: '#27374D', headerBackTitle: 'Volver', headerShadowVisible: false }}>
       <Stack.Screen name="MyPets" component={MyPetsScreen} options={{ title: 'Mis mascotas', headerLeft: () => <MenuButton /> }} />
       <Stack.Screen
         name="PetDetail"

@@ -1,30 +1,45 @@
 /**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://unistyl.es/), etc.
+ * Colores de la app, tomados del front (pet-sys-front/src/index.css).
+ * El front no tiene modo oscuro, así que light y dark usan la misma paleta.
  */
 
 import '@/global.css';
 
 import { Platform } from 'react-native';
 
+const FrontColors = {
+  text: '#27374D',
+  background: '#DDE6ED',
+  backgroundElement: '#FFFFFF',
+  backgroundSelected: '#DDE6ED',
+  textSecondary: '#526D82',
+} as const;
+
 export const Colors = {
-  light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
-  },
-  dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
-  },
+  light: FrontColors,
+  dark: FrontColors,
 } as const;
 
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
+
+export const Palette = {
+  primary: '#27374D',
+  primaryForeground: '#DDE6ED',
+  secondary: '#526D82',
+  muted: '#DDE6ED',
+  border: '#9DB2BF',
+  card: '#FFFFFF',
+  destructive: '#C0392B',
+} as const;
+
+// Equivale a shadow-[0_6px_16px_rgba(39,55,77,0.10)] del front
+export const CardShadow = {
+  shadowColor: '#27374D',
+  shadowOpacity: 0.1,
+  shadowRadius: 16,
+  shadowOffset: { width: 0, height: 6 },
+  elevation: 3, // Android
+} as const;
 
 export const Fonts = Platform.select({
   ios: {

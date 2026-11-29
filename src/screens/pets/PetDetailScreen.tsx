@@ -16,6 +16,8 @@ import { formatDate, hasDateTime } from '@/utils/datetime';
 import { errorMessage } from '@/utils/errors';
 import { initials } from '@/utils/initials';
 import { formatPetAge } from '@/utils/pets';
+import { CardShadow, Palette } from '@/constants/theme';
+
 
 type Props = NativeStackScreenProps<PetsStackParamList, 'PetDetail'>;
 
@@ -100,64 +102,77 @@ export default function PetDetailScreen({ route, navigation }: Props) {
   return (
     <ThemedView style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.photo}>
-          {imageUrl && !imageError ? (
-            <Image
-              source={imageUrl}
-              style={StyleSheet.absoluteFill}
-              contentFit="cover"
-              transition={200}
-              onLoad={() => setIsImageLoading(false)}
-              onError={() => { setIsImageLoading(false); setImageError(true); }}
-              accessibilityLabel={`Foto de ${pet.name}`}
-            />
-          ) : null}
-          {isImageLoading ? (
-            <ActivityIndicator color="#fff" />
-          ) : (!imageUrl || imageError) && (
-            <ThemedText style={styles.photoInitials}>{initials(pet.name)}</ThemedText>
+        <View style={styles.card}>
+          <View style={styles.photo}>
+            {imageUrl && !imageError ? (
+              <Image
+                source={imageUrl}
+                style={StyleSheet.absoluteFill}
+                contentFit="cover"
+                transition={200}
+                onLoad={() => setIsImageLoading(false)}
+                onError={() => { setIsImageLoading(false); setImageError(true); }}
+                accessibilityLabel={`Foto de ${pet.name}`}
+              />
+            ) : null}
+            {isImageLoading ? (
+              <ActivityIndicator color={Palette.primaryForeground} />
+            ) : (!imageUrl || imageError) && (
+              <ThemedText style={styles.photoInitials}>{initials(pet.name)}</ThemedText>
+            )}
+          </View>
+          {imageError && (
+            <ThemedText type="small" themeColor="textSecondary" style={{ textAlign: 'center' }}>
+              No se pudo cargar la foto.
+            </ThemedText>
           )}
-        </View>
-        {imageError && (
-          <ThemedText type="small" themeColor="textSecondary" style={{ textAlign: 'center' }}>
-            No se pudo cargar la foto.
-          </ThemedText>
-        )}
 
-        <View style={styles.headerRow}>
-          <ThemedText type="subtitle" style={{ fontSize: 26 }}>{pet.name}</ThemedText>
-          <Badge label={pet.isSuspended ? 'Suspendida' : 'Activa'} />
-        </View>
-        <View style={styles.grid}>
-          {fields.map(({ label, value }) => (
-            <View key={label} style={styles.field}>
-              <ThemedText type="small" themeColor="textSecondary">{label}</ThemedText>
-              <ThemedText type="smallBold" style={{ fontSize: 15 }}>{value}</ThemedText>
-            </View>
-          ))}
-        </View>
+          <View style={styles.headerRow}>
+            <ThemedText type="subtitle" style={{ fontSize: 26 }}>{pet.name}</ThemedText>
+            <Badge
+              label={pet.isSuspended ? 'Suspendida' : 'Activa'}
+              variant={pet.isSuspended ? 'outline' : 'secondary'}
+            />
+          </View>
 
-        <View style={styles.sectionHeader}>
-          <ThemedText type="smallBold" style={{ fontSize: 18 }}>Historial de consultas</ThemedText>
-          {!consultationsLoading && !consultationsError && visits.length > 0 && <Badge label={String(visits.length)} />}
+          <View style={styles.grid}>
+            {fields.map(({ label, value }) => (
+              <View key={label} style={styles.field}>
+                <ThemedText type="small" themeColor="textSecondary">{label}</ThemedText>
+                <ThemedText type="smallBold" style={{ fontSize: 15 }}>{value}</ThemedText>
+              </View>
+            ))}
+          </View>
         </View>
 
-        {consultationsLoading || consultationsError || visits.length === 0 ? (
-          <ListState
-            isLoading={consultationsLoading}
-            error={consultationsError}
-            isEmpty={visits.length === 0}
-            loadingLabel="Cargando consultas..."
-            emptyLabel="Esta mascota todavía no tiene consultas."
-            onRetry={() => setReloadKey((k) => k + 1)}
-          />
-        ) : (
-          <View style={styles.consultations}>
-            {visits.map((c) => (
+        <View style={[styles.card, styles.historyCard]}>
+          <View style={styles.sectionHeader}>
+            <ThemedText type="smallBold" style={{ fontSize: 18 }}>Historial de consultas</ThemedText>
+            {!consultationsLoading && !consultationsError && visits.length > 0 && (
+              <Badge label={String(visits.length)} variant="secondary" />
+            )}
+          </View>
+
+          {consultationsLoading || consultationsError || visits.length === 0 ? (
+            <ListState
+              isLoading={consultationsLoading}
+              error={consultationsError}
+              isEmpty={visits.length === 0}
+              loadingLabel="Cargando consultas..."
+              emptyLabel="Esta mascota todavía no tiene consultas."
+              onRetry={() => setReloadKey((k) => k + 1)}
+            />
+          ) : (
+            visits.map((c, index) => (
               <Pressable
                 key={c.id}
                 onPress={() => navigation.navigate('ConsultationDetail', { consultationId: c.id, petId })}
-                style={({ pressed }) => [styles.consultation, c.isSuspended && { opacity: 0.6 }, pressed && { opacity: 0.5 }]}
+                style={({ pressed }) => [
+                  styles.consultation,
+                  index === visits.length - 1 && { borderBottomWidth: 0 },
+                  c.isSuspended && { opacity: 0.6 },
+                  pressed && { backgroundColor: Palette.muted },
+                ]}
                 accessibilityRole="button"
               >
                 <View style={{ flex: 1, gap: 2 }}>
@@ -173,9 +188,9 @@ export default function PetDetailScreen({ route, navigation }: Props) {
                   {c.date ? formatDate(c.date) : 'Sin fecha'} ›
                 </ThemedText>
               </Pressable>
-            ))}
-          </View>
-        )}
+            ))
+          )}
+        </View>
       </ScrollView>
     </ThemedView>
   );
@@ -183,12 +198,14 @@ export default function PetDetailScreen({ route, navigation }: Props) {
 
 const styles = StyleSheet.create({
   content: { padding: 16, gap: 16, paddingBottom: 40 },
-  photo: { alignSelf: 'center', width: 180, height: 180, borderRadius: 16, overflow: 'hidden', backgroundColor: '#27374D', alignItems: 'center', justifyContent: 'center' },
-  photoInitials: { color: '#fff', fontSize: 48, lineHeight: 56, fontWeight: '600' },
+  card: { backgroundColor: Palette.card, borderRadius: 14, padding: 16, gap: 16, ...CardShadow },
+  historyCard: { padding: 0, gap: 0, overflow: 'hidden' },
+  photo: { alignSelf: 'center', width: 180, height: 180, borderRadius: 12, overflow: 'hidden', backgroundColor: Palette.primary, alignItems: 'center', justifyContent: 'center' },
+  photoInitials: { color: Palette.primaryForeground, fontSize: 48, lineHeight: 56, fontWeight: '600' },
   headerRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 12 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: Palette.border, paddingTop: 16 },
   field: { width: '50%', gap: 2 },
-  sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 },
-  consultations: { borderWidth: 1, borderColor: '#DDE6ED', borderRadius: 12, overflow: 'hidden' },
-  consultation: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, padding: 14, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#DDE6ED' },
+  sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 20, paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: Palette.muted },
+  consultations: {},
+  consultation: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingHorizontal: 20, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: Palette.muted },
 });

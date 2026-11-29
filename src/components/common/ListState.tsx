@@ -1,5 +1,6 @@
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
+import { Palette } from '@/constants/theme';
 
 interface Props {
   isLoading: boolean;
@@ -46,6 +47,6 @@ export function ListState({ isLoading, error, isEmpty, loadingLabel, emptyLabel,
 
 const styles = StyleSheet.create({
   box: { minHeight: 200, alignItems: 'center', justifyContent: 'center', gap: 12, padding: 24 },
-  error: { color: '#C0392B', textAlign: 'center' },
-  retry: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 8, borderWidth: 1, borderColor: '#9DB2BF' },
+  error: { color: Palette.destructive, textAlign: 'center' },
+  retry: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 8, borderWidth: 1, borderColor: Palette.border, backgroundColor: Palette.card },
 });

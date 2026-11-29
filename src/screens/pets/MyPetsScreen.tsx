@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-
+import { CardShadow, Palette } from '@/constants/theme';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Badge } from '@/components/common/Badge';
@@ -74,7 +74,7 @@ export default function MyPetsScreen({ navigation }: Props) {
             accessibilityLabel={`Ver ${pet.name}`}
           >
             <View style={[styles.avatar, pet.isSuspended && styles.avatarMuted]}>
-              <ThemedText style={styles.avatarText}>{initials(pet.name)}</ThemedText>
+              <ThemedText style={[styles.avatarText, pet.isSuspended && { color: Palette.secondary }]}>{initials(pet.name)}</ThemedText>
             </View>
             <View style={{ flex: 1, gap: 2 }}>
               <View style={styles.row}>
@@ -99,9 +99,9 @@ export default function MyPetsScreen({ navigation }: Props) {
 
 const styles = StyleSheet.create({
   list: { padding: 16, gap: 12, flexGrow: 1 },
-  card: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 12, borderWidth: 1, borderColor: '#DDE6ED' },
-  avatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: '#27374D', alignItems: 'center', justifyContent: 'center' },
-  avatarMuted: { backgroundColor: '#9DB2BF' },
-  avatarText: { color: '#fff', fontWeight: '600' },
+  card: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 14, backgroundColor: Palette.card, ...CardShadow },
+  avatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: Palette.primary, alignItems: 'center', justifyContent: 'center' },
+  avatarMuted: { backgroundColor: Palette.muted },
+  avatarText: { color: Palette.primaryForeground, fontWeight: '600' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
 });
