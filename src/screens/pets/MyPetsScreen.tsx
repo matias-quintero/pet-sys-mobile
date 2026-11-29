@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { CardShadow, Palette } from '@/constants/theme';
 import { ThemedText } from '@/components/themed-text';
@@ -51,6 +52,11 @@ export default function MyPetsScreen({ navigation }: Props) {
 
   return (
     <ThemedView style={{ flex: 1 }}>
+      <SafeAreaView edges={['top']}>
+        <View style={styles.header}>
+          <ThemedText type="subtitle">Mis mascotas</ThemedText>
+        </View>
+      </SafeAreaView>
       <FlatList
         data={isLoading || error ? [] : pets}
         keyExtractor={(pet) => String(pet.id)}
@@ -98,6 +104,7 @@ export default function MyPetsScreen({ navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
+  header: { paddingHorizontal: 16, paddingVertical: 10 },
   list: { padding: 16, gap: 12, flexGrow: 1 },
   card: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 14, backgroundColor: Palette.card, ...CardShadow },
   avatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: Palette.primary, alignItems: 'center', justifyContent: 'center' },
