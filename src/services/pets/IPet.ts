@@ -9,4 +9,5 @@ export interface IPetResponse {
     clientId: number;
     clientName: string;
     isSuspended: boolean;
+    imageUrl: string | null;
 }

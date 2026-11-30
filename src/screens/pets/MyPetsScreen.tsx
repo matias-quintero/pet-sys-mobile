@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { FlatList, Image, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
+import { Image as ExpoImage } from 'expo-image';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { CardShadow, Palette } from '@/constants/theme';
@@ -88,7 +89,11 @@ export default function MyPetsScreen({ navigation }: Props) {
             accessibilityLabel={`Ver ${pet.name}`}
           >
             <View style={[styles.avatar, pet.isSuspended && styles.avatarMuted]}>
-              <ThemedText style={[styles.avatarText, pet.isSuspended && { color: Palette.secondary }]}>{initials(pet.name)}</ThemedText>
+              {pet.imageUrl ? (
+                <ExpoImage source={pet.imageUrl} style={styles.avatarImage} contentFit="cover" />
+              ) : (
+                <ThemedText style={[styles.avatarText, pet.isSuspended && { color: Palette.secondary }]}>{initials(pet.name)}</ThemedText>
+              )}
             </View>
             <View style={{ flex: 1, gap: 2 }}>
               <View style={styles.row}>
@@ -118,6 +123,7 @@ const styles = StyleSheet.create({
   list: { padding: 16, gap: 12, flexGrow: 1 },
   card: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 14, backgroundColor: Palette.card, ...CardShadow },
   avatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: Palette.primary, alignItems: 'center', justifyContent: 'center' },
+  avatarImage: { ...StyleSheet.absoluteFill, borderRadius: 24 },
   avatarMuted: { backgroundColor: Palette.muted },
   avatarText: { color: Palette.primaryForeground, fontWeight: '600' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },

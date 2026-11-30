@@ -8,10 +8,9 @@ import { Badge } from '@/components/common/Badge';
 import { ListState } from '@/components/common/ListState';
 import { toPet, type Pet } from '@/components/pets/petTypes';
 import type { PetsStackParamList } from '@/navigation/types';
-import { ApiError } from '@/services/apiClient';
 import type { IConsultationResponse } from '@/services/consultation/IConsultation';
 import { handleGetConsultationsByPet } from '@/services/consultation/consultationService';
-import { handleGetByIdPet, handleGetPetImageUrl } from '@/services/pets/petService';
+import { handleGetByIdPet } from '@/services/pets/petService';
 import { formatDate, hasDateTime } from '@/utils/datetime';
 import { errorMessage } from '@/utils/errors';
 import { initials } from '@/utils/initials';
@@ -28,7 +27,6 @@ export default function PetDetailScreen({ route, navigation }: Props) {
   const [pet, setPet] = useState<Pet | null>(null);
   const [error, setError] = useState('');
 
-  const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [isImageLoading, setIsImageLoading] = useState(true);
   const [imageError, setImageError] = useState(false);
 
@@ -44,23 +42,13 @@ export default function PetDetailScreen({ route, navigation }: Props) {
         if (!active) return;
         const loaded = toPet(response);
         setPet(loaded);
+        setIsImageLoading(Boolean(loaded.imageUrl));
+        setImageError(false);
         navigation.setOptions({ title: loaded.name });
       })
       .catch((e) => active && setError(errorMessage(e, 'No se pudo cargar la mascota.')));
     return () => { active = false; };
   }, [petId, reloadKey, navigation]);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    handleGetPetImageUrl(String(petId), controller.signal)
-      .then((url) => !controller.signal.aborted && setImageUrl(url))
-      .catch((e: unknown) => {
-        if (controller.signal.aborted) return;
-        setIsImageLoading(false);
-        if (!(e instanceof ApiError && e.status === 404)) setImageError(true);
-      });
-    return () => controller.abort();
-  }, [petId]);
 
   useEffect(() => {
     let active = true;
@@ -104,9 +92,9 @@ export default function PetDetailScreen({ route, navigation }: Props) {
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.card}>
           <View style={styles.photo}>
-            {imageUrl && !imageError ? (
+            {pet.imageUrl && !imageError ? (
               <Image
-                source={imageUrl}
+                source={pet.imageUrl}
                 style={StyleSheet.absoluteFill}
                 contentFit="cover"
                 transition={200}
@@ -117,7 +105,7 @@ export default function PetDetailScreen({ route, navigation }: Props) {
             ) : null}
             {isImageLoading ? (
               <ActivityIndicator color={Palette.primaryForeground} />
-            ) : (!imageUrl || imageError) && (
+            ) : (!pet.imageUrl || imageError) && (
               <ThemedText style={styles.photoInitials}>{initials(pet.name)}</ThemedText>
             )}
           </View>
