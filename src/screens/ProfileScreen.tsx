@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { CardShadow, Palette } from '@/constants/theme';
@@ -18,6 +18,7 @@ export default function ProfileScreen() {
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [error, setError] = useState('');
+  const [showLogoutConfirmation, setShowLogoutConfirmation] = useState(false);
 
   const loadUser = useCallback(async () => {
     try {
@@ -44,6 +45,17 @@ export default function ProfileScreen() {
   };
 
   const name = user?.fullName?.trim() || 'Sin nombre';
+
+  const confirmLogout = () => {
+    setShowLogoutConfirmation(true);
+  };
+
+  const logout = () => {
+    setShowLogoutConfirmation(false);
+    void handleUserLogout().catch(() => {
+      Alert.alert('Error', 'No se pudo cerrar sesión. Probá de nuevo.');
+    });
+  };
 
   return (
     <ThemedView style={styles.screen}>
@@ -76,11 +88,7 @@ export default function ProfileScreen() {
           </View>
           <Pressable
             accessibilityRole="button"
-            onPress={() => {
-              void handleUserLogout().catch(() => {
-                Alert.alert('Error', 'No se pudo cerrar sesión. Probá de nuevo.');
-              });
-            }}
+            onPress={confirmLogout}
             style={({ pressed }) => [styles.logoutButton, pressed && styles.logoutPressed]}>
             <ThemedText style={styles.logoutText}>Cerrar sesión</ThemedText>
           </Pressable>
@@ -95,6 +103,32 @@ export default function ProfileScreen() {
           onRetry={retry}
         />
       )}
+      <Modal
+        visible={showLogoutConfirmation}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowLogoutConfirmation(false)}>
+        <View style={styles.modalOverlay}>
+          <View style={styles.confirmationCard}>
+            <ThemedText type="subtitle" style={styles.confirmationTitle}>Cerrar sesión</ThemedText>
+            <ThemedText themeColor="textSecondary" style={styles.confirmationMessage}>
+              ¿Querés cerrar tu sesión?
+            </ThemedText>
+            <View style={styles.confirmationActions}>
+              <Pressable
+                onPress={() => setShowLogoutConfirmation(false)}
+                style={({ pressed }) => [styles.cancelButton, pressed && styles.cancelPressed]}>
+                <ThemedText style={styles.cancelText}>Cancelar</ThemedText>
+              </Pressable>
+              <Pressable
+                onPress={logout}
+                style={({ pressed }) => [styles.confirmButton, pressed && styles.confirmPressed]}>
+                <ThemedText style={styles.confirmText}>Cerrar sesión</ThemedText>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </ThemedView>
   );
 }
@@ -133,4 +167,15 @@ const styles = StyleSheet.create({
   },
   logoutPressed: { backgroundColor: '#EFC3C0' },
   logoutText: { color: '#A94442', fontSize: 16, fontWeight: '700' },
+  modalOverlay: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, backgroundColor: 'rgba(39, 55, 77, 0.45)' },
+  confirmationCard: { width: '100%', maxWidth: 360, gap: 12, padding: 24, borderRadius: 18, backgroundColor: Palette.card, ...CardShadow },
+  confirmationTitle: { color: Palette.primary },
+  confirmationMessage: { lineHeight: 22 },
+  confirmationActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 10, marginTop: 8 },
+  cancelButton: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: 10, borderWidth: 1, borderColor: Palette.border },
+  cancelPressed: { backgroundColor: Palette.muted },
+  cancelText: { color: Palette.primary, fontWeight: '600' },
+  confirmButton: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: 10, backgroundColor: '#B85C5C' },
+  confirmPressed: { backgroundColor: '#A94F4F' },
+  confirmText: { color: '#FFFFFF', fontWeight: '700' },
 });
