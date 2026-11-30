@@ -1,5 +1,6 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View, type TextInputInstance } from 'react-native';
+import { Eye, EyeOff } from 'lucide-react-native';
 
 interface LoginFormProps {
   form: { email: string; password: string; };
@@ -19,6 +20,7 @@ export function LoginForm({
   onLogin,
 }: LoginFormProps) {
   const passwordInput = useRef<TextInputInstance>(null);
+  const [isPasswordVisible, setIsPasswordVisible] = useState(false);
 
   return (
     <View style={styles.form}>
@@ -50,25 +52,37 @@ export function LoginForm({
 
       <View>
         <Text style={styles.label}>Contraseña</Text>
-        <TextInput
-          ref={passwordInput}
-          accessibilityLabel="Contraseña"
-          style={[
-            styles.input,
-            fieldErrors.password && styles.inputError,
-            isLoggingIn && styles.inputDisabled,
-          ]}
-          selectionColor="#27374D"
-          value={form.password}
-          onChangeText={(value) => onChange('password', value)}
-          secureTextEntry
-          returnKeyType="done"
-          onSubmitEditing={onLogin}
-          autoCapitalize="none"
-          autoCorrect={false}
-          autoComplete="current-password"
-          editable={!isLoggingIn}
-        />
+        <View style={styles.passwordContainer}>
+          <TextInput
+            ref={passwordInput}
+            accessibilityLabel="Contraseña"
+            style={[
+              styles.input,
+              styles.passwordInput,
+              fieldErrors.password && styles.inputError,
+              isLoggingIn && styles.inputDisabled,
+            ]}
+            selectionColor="#27374D"
+            value={form.password}
+            onChangeText={(value) => onChange('password', value)}
+            secureTextEntry={!isPasswordVisible}
+            returnKeyType="done"
+            onSubmitEditing={onLogin}
+            autoCapitalize="none"
+            autoCorrect={false}
+            autoComplete="current-password"
+            editable={!isLoggingIn}
+          />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={isPasswordVisible ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+            accessibilityState={{ disabled: isLoggingIn }}
+            onPress={() => setIsPasswordVisible((visible) => !visible)}
+            disabled={isLoggingIn}
+            style={styles.visibilityButton}>
+            {isPasswordVisible ? <EyeOff size={20} color="#526D82" /> : <Eye size={20} color="#526D82" />}
+          </Pressable>
+        </View>
         {fieldErrors.password ? (
           <Text accessibilityRole="alert" style={styles.error}>{fieldErrors.password}</Text>
         ) : null}
@@ -117,6 +131,21 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#27374D',
     backgroundColor: '#F6F9FC',
+  },
+  passwordContainer: {
+    position: 'relative',
+  },
+  passwordInput: {
+    paddingRight: 48,
+  },
+  visibilityButton: {
+    position: 'absolute',
+    right: 0,
+    top: 0,
+    bottom: 0,
+    width: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   inputError: {
     borderColor: '#9F2926',
