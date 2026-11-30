@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, Image, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { CardShadow, Palette } from '@/constants/theme';
@@ -61,6 +61,14 @@ export default function ProfileScreen() {
     <ThemedView style={styles.screen}>
       <SafeAreaView edges={['top']}>
         <View style={styles.header}>
+          <View style={styles.brand}>
+            <Image
+              source={require('@/assets/images/4patas-logo-azul.png')}
+              accessibilityLabel="4Patas"
+              resizeMode="contain"
+              style={styles.logo}
+            />
+          </View>
           <ThemedText type="subtitle">Mi cuenta</ThemedText>
         </View>
       </SafeAreaView>
@@ -146,6 +154,8 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   header: { paddingHorizontal: 16, paddingVertical: 10 },
   content: { padding: 16, paddingBottom: 40 },
+  brand: { alignItems: 'center', marginBottom: 16 },
+  logo: { width: 150, height: 76 },
   card: { gap: 16, padding: 20, borderRadius: 14, backgroundColor: Palette.card, ...CardShadow },
   profileHeader: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   avatar: { width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center', backgroundColor: Palette.primary },
