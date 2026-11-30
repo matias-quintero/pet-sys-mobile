@@ -45,7 +45,7 @@ export default function LoginScreen() {
       const accepted = await handleUserLogin(token);
 
       if (!accepted) {
-        setFormError('No se pudo aceptar la sesión. Esta aplicación es exclusiva para clientes.');
+        setFormError('No se pudo aceptar la sesión. Esta aplicación es exclusiva para usuarios autorizados.');
         return;
       }
 
